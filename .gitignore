@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Python version
+.python-version
+
+# CSV data - keep directories empty
+csv/Archive/*
+!csv/Archive/.gitkeep
+csv/SeekerStart/*
+!csv/SeekerStart/.gitkeep
+
+# Data directories - not tracked
+json/
+separated_txt/
