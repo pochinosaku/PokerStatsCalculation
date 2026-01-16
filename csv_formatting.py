@@ -7,10 +7,11 @@ import glob
 DATE = "20260112"
 TABLE_NAME = "2"
 
+CSV_DIR = "/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart"
 OUTPUT_TXT = f"{DATE}_table{TABLE_NAME}.txt"
-CSV_PATH = glob.glob(f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/poker_now_log_*.csv")[0]
+CSV_PATH = glob.glob(f"{CSV_DIR}/{DATE}_table{TABLE_NAME}/poker_now_log_*.csv")[0]
 
-OUTPUT_PATH = f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/" + OUTPUT_TXT.replace(".csv", ".txt")
+OUTPUT_PATH = f"{CSV_DIR}/{DATE}_table{TABLE_NAME}/" + OUTPUT_TXT.replace(".csv", ".txt")
 
 PLAYER_NAMES = {}
 
@@ -120,3 +121,5 @@ for player_num in split_histories.keys():
         with open(OUTPUT_PATH.replace(".txt", f"_{player_num}max.txt"), "w") as f:
             f.write(split_histories[player_num].rstrip('\r\n').lstrip('\r\n'))
             print(f"{player_num}max.txt に分割完了!!")
+
+# %%

@@ -17,15 +17,15 @@ BB = "20"
     # poker_now_log_*.csv
     # ledger_*.csv
     # csv_formatting.py で生成されたファイル群: {DATE}_table{TABLE_NAME}_*max.txt 
-
+CSV_DIR = "/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart"
 
 # パスは自動で取得
-n_max_file_list = glob.glob(f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_*?max.txt")
+n_max_file_list = glob.glob(f"{CSV_DIR}/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_*?max.txt")
 N_MAX = []
 for filename in n_max_file_list:
     N_MAX.extend(re.findall(r"_(\d)max", filename))
-LEDGER_PATH = glob.glob(f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/ledger_*.csv")[0]
-OUTPUT_PATH = f'/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/' + f'{DATE}_table{TABLE_NAME}_output.txt'
+LEDGER_PATH = glob.glob(f"{CSV_DIR}/{DATE}_table{TABLE_NAME}/ledger_*.csv")[0]
+OUTPUT_PATH = f'{CSV_DIR}/{DATE}_table{TABLE_NAME}/' + f'{DATE}_table{TABLE_NAME}_output.txt'
 
 DATE_YEAR = DATE[:4]
 DATE_MONTH = DATE[4:6].lstrip("0")
@@ -33,7 +33,7 @@ DATE_DAY = DATE[6:8]
 DATE_STRING = DATE_YEAR + "/" + DATE_MONTH + "/" + DATE_DAY
 
 for player_num in N_MAX:
-    HISTORY_PATH = f'/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_{player_num}max.txt'
+    HISTORY_PATH = f'{CSV_DIR}/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_{player_num}max.txt'
     with open(HISTORY_PATH, "r") as f:
         histories = f.read().split("\n\n")
         PLAYERS = []
@@ -90,3 +90,4 @@ output_df.to_csv(OUTPUT_PATH, sep='\t', index=False, header=False)
 
 
 print(output_df)
+# %%
