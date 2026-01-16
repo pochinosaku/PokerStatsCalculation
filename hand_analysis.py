@@ -7,7 +7,7 @@ def extract_preflop(history):
     if "*** FLOP ***" in history:
         preflop = re.findall(rf'posts big blind \d+([\s\S]*?)\*\*\* [FS]', history)[0]     # preflop で all-in になった時は、*** FLOP *** の前に *** SHOW DOWN *** が入る  
     else:
-        preflop = re.findall(rf'posts big blind \d+([\s\S]*? wins \d*)', history)[0] #\d*)', history)[0]
+        preflop = re.findall(rf'posts big blind \d+([\s\S]*? wins \d*)', history)[0]
     return preflop
 
 def extract_flop(history):
@@ -63,12 +63,6 @@ def calculate_vpip(histories: list, player: str):
         else:
             continue
     return round(vpip / hands * 100, 2), hands, int(vpip)
-
-# for player in PLAYERS:
-#     vpip, hands, hands_vpip = calculate_vpip(histories, player)
-    #print(f'{player} の VPIP は {vpip} % です。(ハンド数合計: {hands})') 
-    #print(f"{vpip}, {hands}, {hands_vpip}")
-
 
 # 3bet 率を計算する
 def three_bet_add(history, player):
@@ -222,10 +216,8 @@ def cb_add(history, player):
 def donk_flop(history):
     if last_aggressor(history) != False and extract_flop(history):
         flop = extract_flop(history)
-        #print(player, flop)
         if len(re.findall(rf'{last_aggressor(history)}: (.*?)[ \n]', flop)) > 0:         # all-in の時。actionは表示されない。
             action = re.findall(rf'{last_aggressor(history)}: (.*?)[ \n]', flop)[0]     # flop での最初のアクションを取得
-            #print(action)
             if action in ["calls", "raises", "folds"]:
                 return True
             else:
@@ -263,8 +255,6 @@ def extract_street_survivor(street):
             for removed_action in removed_actions:
                 if removed_action in actions:
                     actions.remove(removed_action)
-            #print(street, "\n", player, actions)
-            #if actions[-1] in ["checks", "calls", "bets", "raises"]:
             if "folds" not in actions:
                 survivors.append(player)
         if len(survivors) >= 2:
@@ -296,7 +286,6 @@ def calculate_pfr(histories: list, player: str):
         return 0, 0, 0
     else:
         return round(pfr / hands * 100, 2), hands, int(pfr)
-#print("PFR", calculate_pfr(histories, "sigma"))
 
 
 # WTSD を計算する 
@@ -314,10 +303,9 @@ def calculate_wtsd_wdsd(histories: list, player: str):
                 river = extract_river(history)
                 if river and player in extract_street_survivor(river):
                     wtsd += 1
-                    #print(river+"\n")
                     if player + ": wins " in history:   # chop になった場合も含めるので
                         wdsd += 1
-                        #print(player, history+"\n")         
+
         else:
             continue
     if hands == 0:
@@ -328,45 +316,3 @@ def calculate_wtsd_wdsd(histories: list, player: str):
         return round(wtsd / hands * 100, 2), hands, int(wtsd), round(wdsd / int(wtsd) * 100, 2), wdsd
 
 print("スタッツ計算完了!!")
-# %%
-# 結果出力, コピペ用 
-# VPIP, hands*vpip, 3bet, 3betChance, 3bet*3betChance, Fto3, Fto3Chance, Fto3*Fto3Chance
-
-# for player in PLAYERS:
-#     vpip, hands_vpip, vpip_num = calculate_vpip(histories, player)
-#     pfr, hands_pfr, pfr_num = calculate_pfr(histories, player)
-#     three_bet, hands_3b, three_bet_num = calculate_three_bet(histories, player)
-#     fold_to_three_bet, hands_ft3, ft3_num = calculate_fold_to_three_bet(histories, player)
-#     cb, hands_cb, cb_num = calculate_cb(histories, player)
-#     wtsd, hands_wtsd, wtsd_num, wdsd, wdsd_num = calculate_wtsd_wdsd(histories, player)
-#     output = f"{player}\t{N_MAX}\t{BB}\t\t\t\t{hands_vpip}\t{vpip}\t{vpip_num}\t{pfr}\t{hands_pfr}\t{pfr_num}\t{three_bet}\t{hands_3b}\t{three_bet_num}\t{fold_to_three_bet}\t{hands_ft3}\t{ft3_num}\t{cb}\t{hands_cb}\t{cb_num}\t{wtsd}\t{hands_wtsd}\t{wtsd_num}\t{wdsd}\t{wdsd_num}"
-#     print(output)
-#     with open (OUTPUT_PATH, "a") as f:
-#         f.write(output + "\n")
-# # %%
-# output_df = pd.read_csv(OUTPUT_PATH, sep="\t", header=None)
-# #print(output_df)
-
-# ledger_df = pd.read_csv(LEDGER_PATH)
-
-# ledger_df = ledger_df[["player_nickname", "player_id", "session_start_at", "session_end_at", "buy_in", "buy_out", "stack", "net"]]
-
-# ledger_df = ledger_df.groupby("player_id").agg({
-#     'player_nickname': 'first',
-#     'net': 'sum',
-#     }).reset_index()
-
-# #output_df.iloc[:, 5] = output_df.iloc[:, 0].map(ledger_df.set_index('player_nickname')['net'])
-
-# for target_name in ledger_df["player_nickname"]:
-#     # 該当する行インデックスを取得
-#     matching_indices = output_df.index[output_df.iloc[:, 0] == target_name]
-#     # そのうち最初の行（1つだけ）に代入
-#     if not matching_indices.empty:
-#         first_idx = matching_indices[0]
-#         score_value = ledger_df.set_index('player_nickname').loc[target_name, 'net']
-#         output_df.iat[first_idx, 5] = score_value
-
-# output_df.to_csv(OUTPUT_PATH.replace(".txt", "_copypaste.tsv"), sep='\t', index=False, header=False)
-
-# print(output_df)

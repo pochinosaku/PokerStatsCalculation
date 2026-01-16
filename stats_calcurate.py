@@ -33,7 +33,6 @@ DATE_DAY = DATE[6:8]
 DATE_STRING = DATE_YEAR + "/" + DATE_MONTH + "/" + DATE_DAY
 
 for player_num in N_MAX:
-    #HISTORY_PATH = f'/Users/yoyamashita/Documents/Documents/Poker/HandHistory/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_{N_MAX}max.txt'
     HISTORY_PATH = f'/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/{DATE}_table{TABLE_NAME}_{player_num}max.txt'
     with open(HISTORY_PATH, "r") as f:
         histories = f.read().split("\n\n")
@@ -60,24 +59,18 @@ for player_num in N_MAX:
         fold_to_three_bet, hands_ft3, ft3_num = calculate_fold_to_three_bet(histories, player)
         cb, hands_cb, cb_num = calculate_cb(histories, player)
         wtsd, hands_wtsd, wtsd_num, wdsd, wdsd_num = calculate_wtsd_wdsd(histories, player)
-        #output = f"{player}\t{N_MAX}\t{BB}\t\t\t\t{hands_vpip}\t{vpip}\t{vpip_num}\t{pfr}\t{hands_pfr}\t{pfr_num}\t{three_bet}\t{hands_3b}\t{three_bet_num}\t{fold_to_three_bet}\t{hands_ft3}\t{ft3_num}\t{cb}\t{hands_cb}\t{cb_num}\t{wtsd}\t{hands_wtsd}\t{wtsd_num}\t{wdsd}\t{wdsd_num}"
         output = f"{DATE_STRING}\t{player}\t{player_num}\t{BB}\t\t\t\t{hands_vpip}\t{vpip}\t{vpip_num}\t{pfr}\t{hands_pfr}\t{pfr_num}\t{three_bet}\t{hands_3b}\t{three_bet_num}\t{fold_to_three_bet}\t{hands_ft3}\t{ft3_num}\t{cb}\t{hands_cb}\t{cb_num}\t{wtsd}\t{hands_wtsd}\t{wtsd_num}\t{wdsd}\t{wdsd_num}"
-        #print(output)
         with open (OUTPUT_PATH, "a") as f:
             f.write(output + "\n")
     print(f"for {player_num}max スタッツ計算完了!!")
 
 
 output_df = pd.read_csv(OUTPUT_PATH, sep="\t", header=None)
-#print(output_df)
 
 ledger_df = pd.read_csv(LEDGER_PATH)
 
 ledger_df = ledger_df[["player_nickname", "player_id", "session_start_at", "session_end_at", "buy_in", "buy_out", "stack", "net"]]
-# ledger_df = ledger_df.groupby("player_id").agg({
-#     'player_nickname': 'first',
-#     'net': 'sum',
-#     }).reset_index()
+
 ledger_df = ledger_df.groupby("player_nickname").agg({
     'player_id': 'first',
     'net': 'sum',
@@ -97,8 +90,3 @@ output_df.to_csv(OUTPUT_PATH, sep='\t', index=False, header=False)
 
 
 print(output_df)
-# %%
-
-# %%
-
-# %%

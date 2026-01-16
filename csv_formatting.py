@@ -6,12 +6,10 @@ import glob
 
 DATE = "20260112"
 TABLE_NAME = "2"
-#CSV = "poker_now_log_pglG7bSvY5FPBxsDgluyWLN-S.csv"
 
 OUTPUT_TXT = f"{DATE}_table{TABLE_NAME}.txt"
 CSV_PATH = glob.glob(f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/poker_now_log_*.csv")[0]
 
-#CSV_PATH = f"/Users/yoyamashita/Documents/Documents/Poker/HandHistory/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/" + CSV
 OUTPUT_PATH = f"/Users/yoichiroyamashita/Documents/Documents/dev/PokerNow/csv/SeekerStart/{DATE}_table{TABLE_NAME}/" + OUTPUT_TXT.replace(".csv", ".txt")
 
 PLAYER_NAMES = {}
@@ -27,7 +25,6 @@ with open(CSV_PATH, "r") as f:
     rows = []
     csv_histories = csv.reader(f)
     for i in csv_histories:
-        #print(i)
         rows.append(i[0])
 
 txt = ""
@@ -37,17 +34,13 @@ for i in range(1, len(rows)):
 
 # txt に含まれる プレイヤー名 @ id のプレイヤー名のみを抽出して、プレイヤー名の辞書に登録する
 name_and_ids = re.findall(r"\"(.*? @ .*?)\"", txt)
-#print(name_and_ids)
+
 for name_and_id in name_and_ids:
-    #print(name_and_id)
     name = re.findall(r"(.*?) @ .*?", name_and_id)[0]
-    #id = name_and_id.split(" @ ")[1]
     if name not in PLAYER_NAMES.keys():
         PLAYER_NAMES[name_and_id] = name
     txt = txt.replace(f'"{name_and_id}"', PLAYER_NAMES[name_and_id])
-    #print(name_and_id, name)
 
-#print(txt)
 
 # ハンド間に改行を入れる
 txt = txt.replace(r'-- starting hand', "\n"+"-- starting hand")
@@ -103,7 +96,6 @@ for history in histories:
     histories_new += history + "\n\n"
     histories_new = histories_new[:-2]
 
-#print(histories_new)
 
 with open(OUTPUT_PATH, "w") as f:
     f.write(histories_new)
@@ -128,6 +120,3 @@ for player_num in split_histories.keys():
         with open(OUTPUT_PATH.replace(".txt", f"_{player_num}max.txt"), "w") as f:
             f.write(split_histories[player_num].rstrip('\r\n').lstrip('\r\n'))
             print(f"{player_num}max.txt に分割完了!!")
-# %%
-
-# %%
