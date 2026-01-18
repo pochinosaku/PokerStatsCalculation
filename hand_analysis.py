@@ -128,21 +128,41 @@ def last_aggressor(history):
     else:
         return False
 
-# 他のプレイヤーからの4betに対してのfoldは考慮していないので、4bet機能を実装したら編集
+# 3betに対してfoldした割合を計算する
+# 定義：自分がoriginal_raiserのとき、他プレイヤーが3betし、それ以外のプレイヤーがraiseしない状況で自分にアクションが戻ってきたハンド数のうち、
+#      その場面でfoldを選択したハンド数の割合
 def calculate_fold_to_three_bet(histories: list, player: str):
     fold_to_three_bet = 0
     hands = 0
     for history in histories:
         preflop = extract_preflop(history)
-        escape_player = re.escape(player)
-        actions = re.findall(rf'{escape_player}: (.*?)[ \n]', preflop)
-        if original_raiser(history) == player:
-            if actions == ["raises", "folds"]:
+
+        # 自分がoriginal raiserでない場合はスキップ
+        if original_raiser(history) != player:
+            continue
+
+        all_actions = re.findall(rf'(.*?): (.*?)\n', preflop)
+
+        raise_count = 0
+        waiting_for_hero_action = False
+
+        for actor, act in all_actions:
+            if "raises" in act:
+                raise_count += 1
+                if raise_count == 2:
+                    # 3betが発生、自分のアクションを待つ
+                    waiting_for_hero_action = True
+                elif raise_count >= 3:
+                    # 4bet以上が発生、3betに対するアクション機会は終了
+                    waiting_for_hero_action = False
+
+            # 3bet後、4bet前に自分にアクションが回ってきた場合
+            if waiting_for_hero_action and actor == player:
                 hands += 1
-                fold_to_three_bet += 1
-            elif actions in [ ["raises", "calls"], ["raises", "raises"] ] or len(actions) > 2:
-                hands += 1
-#    return fold_to_three_bet, hands, fold_to_three_bet
+                if "folds" in act:
+                    fold_to_three_bet += 1
+                break  # このハンドの処理は終了
+
     if hands == 0:
         return 0, 0, 0
     else:
