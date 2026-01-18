@@ -276,10 +276,7 @@ def calculate_pfr(histories: list, player: str):
         if len(actions_hero) > 0:
             hands += 1
             if "raises" in actions_hero:
-                if "wins" in actions_hero:
-                    pfr += 1
-                elif player in extract_street_survivor(preflop):
-                    pfr += 1
+                pfr += 1
         else:
             continue
     if hands == 0:
